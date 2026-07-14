@@ -1,0 +1,19 @@
+services:
+  web-client:
+    image: block-builder-web-client
+    container_name: web-client
+    ports:
+      - '3000:3000'
+    networks:
+      - frontend
+
+  site-docs:
+    image: site-docs-image
+    container_name: site-docs
+    ports:
+      - '8082:8001'
+    networks:
+      - frontend
+
+networks:
+  frontend:

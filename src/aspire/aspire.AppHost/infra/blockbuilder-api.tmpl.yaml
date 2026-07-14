@@ -1,0 +1,92 @@
+api-version: 2024-02-02-preview
+location: {{ .Env.AZURE_LOCATION }}
+identity:
+  type: UserAssigned
+  userAssignedIdentities:
+    ? "{{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}"
+    : {}
+properties:
+  environmentId: {{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_ID }}
+  configuration:
+    activeRevisionsMode: single
+    runtime:
+      dotnet:
+        autoConfigureDataProtection: true
+    ingress:
+      external: true
+      targetPort: 8000
+      transport: http
+      allowInsecure: false
+    registries:
+      - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
+        identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
+    secrets:
+      - name: app-database--password
+        value: '{{ securedParameter "postgres_pass" }}'
+      - name: app-database--username
+        value: '{{ securedParameter "postgres_user" }}'
+      - name: block-builder-password
+        value: '{{ securedParameter "postgres_pass" }}'
+      - name: block-builder-uri
+        value: postgresql://{{ securedParameter "postgres_user" }}:{{ securedParameter "postgres_pass" }}@{{ .Env.POSTGRES_BLOCKBUILDER_HOSTNAME }}/block-builder
+      - name: block-builder-username
+        value: '{{ securedParameter "postgres_user" }}'
+      - name: database-url
+        value: postgresql://{{ securedParameter "postgres_user" }}:{{ securedParameter "postgres_pass" }}@{{ .Env.POSTGRES_BLOCKBUILDER_HOSTNAME }}/block-builder
+      - name: connectionstrings--block-builder
+        keyVaultUrl: '{{ .Env.POSTGRES_BLOCKBUILDER_KV_VAULTURI }}secrets/connectionstrings--block-builder'
+        identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
+  template:
+    containers:
+      - image: {{ .Image }}
+        name: blockbuilder-api
+        env:
+          - name: AZURE_CLIENT_ID
+            value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
+          - name: APP_APPLICATION__PORT
+            value: "8000"
+          - name: APP_DATABASE__DATABASE_NAME
+            value: block-builder
+          - name: APP_DATABASE__HOST
+            value: '{{ .Env.POSTGRES_BLOCKBUILDER_HOSTNAME }}'
+          - name: APP_DATABASE__PORT
+            value: "5432"
+          - name: APP_DATABASE__REQUIRE_SSL
+            value: "false"
+          - name: APP_ENVIRONMENT
+            value: Production
+          - name: BLOCK_BUILDER_DATABASENAME
+            value: block-builder
+          - name: BLOCK_BUILDER_HOST
+            value: '{{ .Env.POSTGRES_BLOCKBUILDER_HOSTNAME }}'
+          - name: BLOCK_BUILDER_JDBCCONNECTIONSTRING
+            value: jdbc:postgresql://{{ .Env.POSTGRES_BLOCKBUILDER_HOSTNAME }}/block-builder?sslmode=require&authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin
+          - name: BLOCK_BUILDER_PORT
+            value: "5432"
+          - name: HMAC_KEY
+            value: iYR5Btq5QKJ7XS2kKoiSm4v7qpfAwxmgXPWc/alzY4Mxq5Qsn1sY6G0fket7Gc4F
+          - name: PORT
+            value: "8000"
+          - name: SQLX_OFFLINE
+            value: "True"
+          - name: UPLOAD_DIR
+            value: ./assets
+          - name: APP_DATABASE__PASSWORD
+            secretRef: app-database--password
+          - name: APP_DATABASE__USERNAME
+            secretRef: app-database--username
+          - name: BLOCK_BUILDER_PASSWORD
+            secretRef: block-builder-password
+          - name: BLOCK_BUILDER_URI
+            secretRef: block-builder-uri
+          - name: BLOCK_BUILDER_USERNAME
+            secretRef: block-builder-username
+          - name: DATABASE_URL
+            secretRef: database-url
+          - name: ConnectionStrings__block-builder
+            secretRef: connectionstrings--block-builder
+    scale:
+      minReplicas: 1
+tags:
+  azd-service-name: blockbuilder-api
+  aspire-resource-name: blockbuilder-api

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json.schemastore.org/aspire-8.0.json",
+  "resources": {
+    "postgres-user": {
+      "type": "parameter.v0",
+      "value": "{postgres-user.inputs.value}",
+      "inputs": {
+        "value": {
+          "type": "string",
+          "secret": true
+        }
+      }
+    },
+    "postgres-pass": {
+      "type": "parameter.v0",
+      "value": "{postgres-pass.inputs.value}",
+      "inputs": {
+        "value": {
+          "type": "string",
+          "secret": true
+        }
+      }
+    },
+    "postgres-blockbuilder": {
+      "type": "azure.bicep.v0",
+      "connectionString": "{postgres-blockbuilder-kv.secrets.connectionstrings--postgres-blockbuilder}",
+      "path": "postgres-blockbuilder.module.bicep",
+      "params": {
+        "administratorLogin": "{postgres-user.value}",
+        "administratorLoginPassword": "{postgres-pass.value}",
+        "postgres_blockbuilder_kv_outputs_name": "{postgres-blockbuilder-kv.outputs.name}"
+      }
+    },
+    "postgres-blockbuilder-kv": {
+      "type": "azure.bicep.v0",
+      "connectionString": "{postgres-blockbuilder-kv.outputs.vaultUri}",
+      "path": "postgres-blockbuilder-kv.module.bicep"
+    },
+    "block-builder": {
+      "type": "value.v0",
+      "connectionString": "{postgres-blockbuilder-kv.secrets.connectionstrings--block-builder}"
+    },
+    "blockbuilder-backend-docs": {
+      "type": "container.v1",
+      "build": {
+        "context": "../../..",
+        "dockerfile": "../../../deploy/docs/Dockerfile"
+      },
+      "env": {
+        "PORT": "{blockbuilder-backend-docs.bindings.http.targetPort}"
+      },
+      "bindings": {
+        "http": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http",
+          "targetPort": 8080,
+          "external": true
+        }
+      }
+    },
+    "blockbuilder-api": {
+      "type": "container.v1",
+      "build": {
+        "context": "../../..",
+        "dockerfile": "../../../deploy/webapi/Dockerfile"
+      },
+      "env": {
+        "PORT": "{blockbuilder-api.bindings.http.targetPort}",
+        "ConnectionStrings__block-builder": "{block-builder.connectionString}",
+        "BLOCK_BUILDER_HOST": "{postgres-blockbuilder.outputs.hostName}",
+        "BLOCK_BUILDER_PORT": "5432",
+        "BLOCK_BUILDER_URI": "postgresql://{postgres-user.value}:{postgres-pass.value}@{postgres-blockbuilder.outputs.hostName}/block-builder",
+        "BLOCK_BUILDER_JDBCCONNECTIONSTRING": "jdbc:postgresql://{postgres-blockbuilder.outputs.hostName}/block-builder?sslmode=require\u0026authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin",
+        "BLOCK_BUILDER_USERNAME": "{postgres-user.value}",
+        "BLOCK_BUILDER_PASSWORD": "{postgres-pass.value}",
+        "BLOCK_BUILDER_DATABASENAME": "block-builder",
+        "HMAC_KEY": "iYR5Btq5QKJ7XS2kKoiSm4v7qpfAwxmgXPWc/alzY4Mxq5Qsn1sY6G0fket7Gc4F",
+        "UPLOAD_DIR": "./assets",
+        "APP_ENVIRONMENT": "Production",
+        "APP_APPLICATION__PORT": "8000",
+        "SQLX_OFFLINE": "True",
+        "DATABASE_URL": "postgresql://{postgres-user.value}:{postgres-pass.value}@{postgres-blockbuilder.outputs.hostName}/block-builder",
+        "APP_DATABASE__HOST": "{postgres-blockbuilder.outputs.hostName}",
+        "APP_DATABASE__PORT": "5432",
+        "APP_DATABASE__USERNAME": "{postgres-user.value}",
+        "APP_DATABASE__PASSWORD": "{postgres-pass.value}",
+        "APP_DATABASE__DATABASE_NAME": "block-builder",
+        "APP_DATABASE__REQUIRE_SSL": "false"
+      },
+      "bindings": {
+        "http": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http",
+          "targetPort": 8000,
+          "external": true
+        }
+      }
+    },
+    "npm-token": {
+      "type": "parameter.v0",
+      "value": "{npm-token.inputs.value}",
+      "inputs": {
+        "value": {
+          "type": "string",
+          "secret": true
+        }
+      }
+    },
+    "blockbuilder-frontend-docs": {
+      "type": "container.v1",
+      "build": {
+        "context": "../../frontend",
+        "dockerfile": "../../frontend/deploy/docs/Dockerfile"
+      },
+      "env": {
+        "PORT": "{blockbuilder-frontend-docs.bindings.http.targetPort}"
+      },
+      "bindings": {
+        "http": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http",
+          "targetPort": 8001,
+          "external": true
+        }
+      }
+    },
+    "blockbuilder-frontend": {
+      "type": "container.v1",
+      "build": {
+        "context": "../../frontend",
+        "dockerfile": "../../frontend/deploy/Dockerfile",
+        "args": {
+          "NEXT_PUBLIC_API_URL": "https://blockbuilder-api.delightfulcoast-ba8edfad.australiaeast.azurecontainerapps.io"
+        },
+        "secrets": {
+          "NPM_TOKEN": {
+            "type": "env",
+            "value": "{npm-token.value}"
+          }
+        }
+      },
+      "env": {
+        "PORT": "{blockbuilder-frontend.bindings.http.targetPort}",
+        "BLOCKBUILDER_API_HTTP": "{blockbuilder-api.bindings.http.url}",
+        "services__blockbuilder-api__http__0": "{blockbuilder-api.bindings.http.url}",
+        "API_URL": "{blockbuilder-api.bindings.http.url}",
+        "APP_ENVIRONMENT": "production",
+        "NPM_TOKEN": "{npm-token.value}"
+      },
+      "bindings": {
+        "http": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http",
+          "targetPort": 8080,
+          "external": true
+        }
+      }
+    },
+    "postgres-blockbuilder-kv-roles": {
+      "type": "azure.bicep.v0",
+      "path": "postgres-blockbuilder-kv-roles.module.bicep",
+      "params": {
+        "postgres_blockbuilder_kv_outputs_name": "{postgres-blockbuilder-kv.outputs.name}",
+        "principalType": "",
+        "principalId": ""
+      }
+    },
+    "postgres-user-uri-encoded": {
+      "type": "annotated.string",
+      "value": "{postgres-user.value}",
+      "filter": "uri"
+    },
+    "postgres-pass-uri-encoded": {
+      "type": "annotated.string",
+      "value": "{postgres-pass.value}",
+      "filter": "uri"
+    }
+  }
+}

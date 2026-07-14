@@ -1,0 +1,28 @@
+load('ext://dotenv', 'dotenv')
+dotenv(fn='.env')
+
+docker_compose('./deploy/docker-compose.yml')
+
+docker_build('site-docs-image', 
+    context=".",
+    dockerfile='./deploy/docs/Dockerfile',
+    only=['./deploy/docs', './docs', 'mkdocs.yml']
+)
+
+npm_token = os.getenv('NPM_TOKEN') or ''
+
+docker_build('block-builder-web-client', '.',
+    dockerfile='./deploy/Dockerfile',
+    build_args={
+        'NEXT_OUTPUT_MODE': 'standalone',
+        'NPM_TOKEN': npm_token,
+    },
+    ignore=['./deploy/docs', './docs', 'mkdocs.yml'],
+    live_update=[
+        sync('.', '/app'),
+        run('cd /app && npm install', trigger=['./package.json', './package-lock.json'])
+    ]
+)
+
+dc_resource('web-client', labels=["block-builder"], resource_deps=[])
+dc_resource('site-docs', labels=["block-builder"])

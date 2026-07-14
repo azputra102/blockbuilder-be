@@ -1,0 +1,161 @@
+{% extends "main.html" %}
+
+{% block tabs %}
+  {{ super() }}
+
+  <style>
+    .md-header {
+      background: transparent !important;
+      backdrop-filter: none;
+      box-shadow: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .md-tabs {
+      background: transparent !important;
+      backdrop-filter: none;
+      box-shadow: none;
+      position: absolute;
+      top: var(--md-header-height);
+      left: 0;
+      right: 0;
+    }
+
+    .md-main {
+      padding-top: 0;
+    }
+
+    .md-main__inner {
+      margin: 0;
+      display: none;
+    }
+
+    .md-content {
+      display: none;
+    }
+
+    @media screen and (min-width: 60em) {
+      .md-sidebar--secondary {
+        display: none;
+      }
+    }
+
+    @media screen and (min-width: 76.25em) {
+      .md-sidebar--primary {
+        display: none;
+      }
+    }
+  </style>
+
+  <!-- Hero Section -->
+  <section class="bb-hero">
+    <div class="bb-hero__overlay"></div>
+    <div class="md-grid md-typeset bb-hero__inner">
+      <div class="bb-hero__content">
+        <p class="bb-hero__title">Block Builder Documentation</h1>
+        <p class="bb-hero__subtitle">
+          Everything you need to build, manage, and scale blocks and tasks with confidence.
+          Get started with the latest version using the documentation below.
+        </p>
+        <a class="bb-btn text-btn" href="{{ 'guides/authentication/login/' | url }}">Get Started</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plan Section -->
+  <section class="bb-plan">
+    <div class="md-grid md-typeset bb-plan__inner">
+      <div class="bb-plan__media">
+        <img src="{{ 'assets/images/plan-screenshot.png' | url }}" alt="Block Builder screenshot" class="bb-plan__image">
+      </div>
+      <div class="bb-plan__content">
+        <h2>Plan Every Step. <br>Work Without Guesswork.</h2>
+        <p class="bb-plan__subtitle">Powered by Mapped Out Solutions</p>
+        <p>
+            BlockBuilder by Mapped Out Solutions is a practical tool designed to help long wall mining teams organize their operations, track progress, and prepare for what’s ahead. With its straightforward interface, you can plan your retreat, monitor equipment health, and keep an eye on resource use without unnecessary complexity.
+        </p>
+        <p>
+            Real-time data integration ensures you’re always informed, while the Next Block Overview keeps you ready for transitions. Mapped Out Solutions is here to support you with training and ongoing assistance, ensuring you get the most out of BlockBuilder. With our commitment to always having a plan, you can focus on what matters most—running a safe and efficient operation.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="bb-features">
+    <div class="md-grid md-typeset">
+      <div class="bb-features__grid">
+        <div class="bb-feature">
+          <div class="bb-feature__header">
+            <img src="{{ 'assets/icons/authentication.svg' | url }}" alt="Authentication">
+            <h3>Authentication</h3>
+          </div>
+          <p>Manages user access to the Block Builder application. This module allows users to register, log in, recover forgotten passwords, and securely authenticate before accessing longwall mining data and operations.</p>
+          <a href="{{ '/guides/authentication/login.html' | url }}">Learn More...</a>
+        </div>
+        <div class="bb-feature">
+          <div class="bb-feature__header">
+            <img src="{{ 'assets/icons/block-management.svg' | url }}" alt="Block Management">
+            <h3>Block Management</h3>
+          </div>
+          <p>Used to create and manage mining blocks within the longwall operation. Users can define, edit, update, and remove blocks, providing the structural foundation for planning and organizing mining activities.</p>
+          <a href="{{ 'guides/block/create-block.html' | url }}">Learn More...</a>
+        </div>
+        <div class="bb-feature">
+          <div class="bb-feature__header">
+            <img src="{{ 'assets/icons/crew-management.svg' | url }}" alt="Crew Management">
+            <h3>Crew Management</h3>
+          </div>
+          <p>Handles the management of crews assigned to longwall mining operations. This page allows users to create and maintain crew records, assign personnel, and organize crews for specific blocks, tasks, or operational schedules.</p>
+          <a href="{{ 'guides/crew/create-crew.html' | url }}">Learn More...</a>
+        </div>
+        <div class="bb-feature">
+          <div class="bb-feature__header">
+            <img src="{{ 'assets/icons/pillar-management.svg' | url }}" alt="Pillar Management">
+            <h3>Pillar Management</h3>
+          </div>
+          <p>Manages pillar data within the longwall mining layout. Users can define pillar locations, dimensions, and attributes to support accurate mine planning, safety considerations, and operational tracking.</p>
+          <a href="{{ 'guides/pillar/create-pillar.html' | url }}">Learn More...</a>
+        </div>
+        <div class="bb-feature">
+          <div class="bb-feature__header">
+            <img src="{{ 'assets/icons/chainage-management.svg' | url }}" alt="Chainage Management">
+            <h3>Chainage Management</h3>
+          </div>
+          <p>Used to manage chainage data along the longwall face or mining path. This module allows users to create, edit, and maintain chainage references to support precise positioning, measurement, and task alignment throughout the operation.</p>
+          <a href="{{ 'guides/chainage/create-chainage.html' | url }}">Learn More...</a>
+        </div>
+        <div class="bb-feature">
+          <div class="bb-feature__header">
+            <img src="{{ 'assets/icons/monorail-chainage.svg' | url }}" alt="Monorail Chainage Management">
+            <h3>Monorail Chainage Management</h3>
+          </div>
+          <p>Specifically manages chainage information related to monorail systems within the longwall mine. Users can define and update monorail chainage points to support logistics, equipment movement, and infrastructure planning.</p>
+          <a href="{{ 'guides/chainage/monorail-add-chainage.html' | url }}">Learn More...</a>
+        </div>
+        <div class="bb-feature">
+          <div class="bb-feature__header">
+            <img src="{{ 'assets/icons/task-management.svg' | url }}" alt="Task Management">
+            <h3>Task Management</h3>
+          </div>
+          <p>Manages operational tasks within the longwall mining workflow. Users can create, assign, update, and track tasks linked to blocks, crews, pillars, or chainages, ensuring work is planned, executed, and monitored effectively.</p>
+          <a href="{{ 'guides/task/create-task.html' | url }}">Learn More...</a>
+        </div>
+        <div class="bb-feature">
+          <div class="bb-feature__header">
+            <img src="{{ 'assets/icons/task-template.svg' | url }}" alt="Task Template Management">
+            <h3>Task Template Management</h3>
+          </div>
+          <p>Allows users to create and manage reusable task templates for longwall mining operations. Templates help standardize recurring tasks, improve efficiency, and ensure consistency when generating new operational tasks.</p>
+          <a href="{{ 'guides/task-template/create-template.html' | url }}">Learn More...</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}
+
+{% block content %}{% endblock %}

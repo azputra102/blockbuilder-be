@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT id, block_id, name, detail, warning_distance_metres, alarm_distance_metres, position_x_metres, \n            position_y_metres, is_complete, crew_completed, created_at, updated_at \n        FROM tasks \n        WHERE block_id = $1 AND id = $2\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "block_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "detail",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "warning_distance_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "alarm_distance_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "position_x_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "position_y_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "is_complete",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
+        "name": "crew_completed",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "477fb0bd4caaeba1fb1aae1b46279fb6abeafc50f54ae218f9589aed31a6b8cb"
+}

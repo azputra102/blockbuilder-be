@@ -1,0 +1,4 @@
+[bans]
+wildcards = 'deny'
+deny = []
+skip = [{ crate = "json5@0.4.1", reason = "serde_json -> used in test suit." }]

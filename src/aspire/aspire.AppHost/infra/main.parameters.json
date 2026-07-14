@@ -1,0 +1,28 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "principalId": {
+        "value": "${AZURE_PRINCIPAL_ID}"
+      },
+      "npm_token": {
+        "value": "${AZURE_NPM_TOKEN}"
+      },
+      "postgres_pass": {
+        "value": "${AZURE_POSTGRES_PASS}"
+      },
+      "postgres_user": {
+        "value": "${AZURE_POSTGRES_USER}"
+      },
+      "environmentName": {
+        "value": "${AZURE_ENV_NAME}"
+      },
+      "location": {
+        "value": "${AZURE_LOCATION}"
+      },
+      "resource_group": {
+        "value": "${AZURE_RESOURCE_GROUP}"
+      }
+    }
+  }
+  

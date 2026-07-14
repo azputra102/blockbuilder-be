@@ -1,0 +1,24 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: blockbuilder-api
+  description: Create and Manage unplanned work tasks
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+spec:
+  type: openapi
+  lifecycle: production
+  owner: MOS
+  system: blockbuilder
+  definition:
+    $text: ./src/BreakIn.WebApi/spec/BreakIn.WebApi.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: blockbuilder-db
+  description: Database for blockbuilder Work Tasks
+spec:
+  type: database
+  owner: MOS
+  system: blockbuilder

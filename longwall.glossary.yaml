@@ -1,0 +1,9 @@
+contexts:
+  - name: Longwall
+    domainVisionStatement: To allow planners to create blocks, monitor longwall chainage, monitor monorail installation and track tasks.
+    terms:
+      - name: block
+        definition: A section of coal in an underground coal mine that is mined by a longwall.
+        examples:
+          - The block is being mined.
+          - The block is 2.5km long.

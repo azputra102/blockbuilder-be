@@ -1,0 +1,42 @@
+networks:
+  backend:
+    external: true
+  frontend:
+    external: true
+
+services:
+  postgres-db:
+    image: postgres
+    restart: always
+    # set shared memory limit when using docker compose
+    shm_size: 128mb
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=blockbuilder
+    networks:
+      - backend
+
+  web-api:
+    image: blockbuilder-web-api
+    container_name: web-api
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres-db/blockbuilder
+      - HMAC_KEY=iYR5Btq5QKJ7XS2kKoiSm4v7qpfAwxmgXPWc/alzY4Mxq5Qsn1sY6G0fket7Gc4F
+      - UPLOAD_DIR=./assets
+      - APP_DATABASE__HOST=postgres-db
+      - APP_DATABASE__PORT=5432
+      - APP_DATABASE__USERNAME=postgres
+      - APP_DATABASE__PASSWORD=password
+      - APP_DATABASE__DATABASE_NAME=blockbuilder
+      - APP_DATABASE__REQUIRE_SSL=false
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres-db
+    networks:
+      - backend
+      - frontend
+
+volumes:
+  postgresdata:

@@ -1,0 +1,74 @@
+site_name: BlockBuilder API Docs
+site_url: https://example.com/docs/
+repo_url: https://github.com/functionallogix/bb-backend/
+edit_uri: https://github.com/functionallogix/bb-backend/tree/main/docs
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - content.code.annotate
+    - nagivation.tabs
+    - navigation.sections
+    - navigation.expand
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+  palette:
+    # Palette toggle for automatic mode
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+
+    # Palette toggle for light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+
+    # Palette toggle for dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Authentication: authentication.md
+  - API Reference:
+      - Blocks: api-reference/blocks.md
+      - Pillars: api-reference/pillars.md
+      - Longwall Chainages: api-reference/longwall-chainages.md
+      - Monorail Chainages: api-reference/monorail-chainages.md
+      - Tasks: api-reference/tasks.md
+      - Crews: api-reference/crews.md
+      - Task Templates: api-reference/task-templates.md
+
+markdown_extensions:
+  - attr_list
+  - admonition
+  - tables
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.details
+  - pymdownx.tabbed
+  - codehilite
+
+plugins:
+  - search
+  - offline

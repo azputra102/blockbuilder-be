@@ -1,0 +1,228 @@
+/* Custom Header Navigation - MkDocs Material Style */
+
+:root {
+  --mos-teal: #00D9D5;
+  --mos-text: #FFFFFF;
+  --mos-text-secondary: rgba(255, 255, 255, 0.7);
+}
+
+/* Custom Header - MkDocs Material Style */
+.md-header {
+  background-color: rgba(0, 0, 0, 0.9) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.md-header__inner {
+  max-width: 100%;
+  padding: 0 24px;
+}
+
+/* Custom Header Navigation */
+.custom-header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+  gap: 32px;
+}
+
+.custom-header-left {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.custom-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--mos-text);
+  font-weight: 600;
+  font-size: 1.15rem;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+
+.custom-logo:hover {
+  opacity: 0.8;
+}
+
+.logo-icon {
+  color: var(--mos-teal);
+  font-weight: 700;
+  font-size: 1.1em;
+}
+
+.logo-text {
+  color: var(--mos-text);
+  font-weight: 500;
+}
+
+.custom-header-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 0 16px;
+}
+
+.custom-header-center::-webkit-scrollbar {
+  display: none;
+}
+
+.custom-nav-link {
+  color: var(--mos-text-secondary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 400;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 8px 12px;
+  border-radius: 6px;
+  position: relative;
+  line-height: 1.5;
+}
+
+.custom-nav-link::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background-color: var(--mos-teal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.custom-nav-link:hover {
+  color: var(--mos-text);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.custom-nav-link:hover::before {
+  transform: scaleX(1);
+}
+
+.custom-nav-link.active {
+  color: var(--mos-text);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.custom-nav-link.active::before {
+  transform: scaleX(1);
+}
+
+.custom-header-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 16px;
+}
+
+.custom-header-source {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Mobile Menu Toggle */
+.custom-menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--mos-text);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.custom-menu-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.custom-menu-toggle svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Mobile Menu */
+.custom-mobile-menu {
+  display: none;
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  background-color: rgba(0, 0, 0, 0.98);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 16px 24px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  z-index: 999;
+}
+
+.custom-mobile-menu.active {
+  display: block;
+}
+
+.custom-mobile-menu .custom-nav-link {
+  display: block;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+}
+
+@media (max-width: 1220px) {
+  .custom-header-center {
+    gap: 4px;
+  }
+  
+  .custom-nav-link {
+    font-size: 0.85rem;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .custom-header-center {
+    display: none;
+  }
+  
+  .custom-menu-toggle {
+    display: block;
+  }
+  
+  .custom-header-nav {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .custom-header-source {
+    display: none;
+  }
+  
+  .custom-logo {
+    font-size: 1rem;
+  }
+  
+  .md-header__inner {
+    padding: 0 16px;
+  }
+}
+

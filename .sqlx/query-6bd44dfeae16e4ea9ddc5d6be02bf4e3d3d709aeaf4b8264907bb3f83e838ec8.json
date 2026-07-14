@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT \n            t.id AS task_id,\n            t.block_id,\n            t.name,\n            t.detail,\n            t.warning_distance_metres,\n            t.alarm_distance_metres,\n            t.position_x_metres,\n            t.position_y_metres,\n            t.is_complete,\n            t.crew_completed,\n            c.name AS \"crew_completed_name?\",\n            c.colour AS \"crew_completed_colour?\",\n            t.created_at,\n            t.updated_at\n        FROM tasks t\n        LEFT JOIN crews c ON t.crew_completed = c.id\n        WHERE t.block_id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "task_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "block_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "detail",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "warning_distance_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "alarm_distance_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "position_x_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "position_y_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "is_complete",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
+        "name": "crew_completed",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "crew_completed_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "crew_completed_colour?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6bd44dfeae16e4ea9ddc5d6be02bf4e3d3d709aeaf4b8264907bb3f83e838ec8"
+}

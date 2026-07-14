@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            update longwall_chainages\n            set crew_completed = coalesce($1, longwall_chainages.crew_completed),\n                length_metres = coalesce($2, longwall_chainages.length_metres),\n                starting_position_metres = coalesce($3, longwall_chainages.starting_position_metres),\n                updated_at = $4\n                    where block_id = $5 and id = $6\n            returning *\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "block_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "crew_completed",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "length_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "starting_position_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Timestamptz",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "82946e783baee40a7b04024a6aa8d79f9d4580426927e94f1f69128831897217"
+}

@@ -1,0 +1,30 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.0.0
+MinimumVisualStudioVersion = 17.8.0.0
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "aspire.AppHost", "aspire.AppHost\aspire.AppHost.csproj", "{3678803A-13DB-444A-A9E9-A67EB30D11ED}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "aspire.ServiceDefaults", "aspire.ServiceDefaults\aspire.ServiceDefaults.csproj", "{DA387F80-0404-47E4-B9B7-F91E2BACDBC7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3678803A-13DB-444A-A9E9-A67EB30D11ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3678803A-13DB-444A-A9E9-A67EB30D11ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3678803A-13DB-444A-A9E9-A67EB30D11ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3678803A-13DB-444A-A9E9-A67EB30D11ED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA387F80-0404-47E4-B9B7-F91E2BACDBC7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA387F80-0404-47E4-B9B7-F91E2BACDBC7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA387F80-0404-47E4-B9B7-F91E2BACDBC7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA387F80-0404-47E4-B9B7-F91E2BACDBC7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {9C23E08A-14D1-4907-9979-8BEDAB4A82CE}
+	EndGlobalSection
+EndGlobal

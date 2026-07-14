@@ -1,0 +1,247 @@
+name: Axum CI/CD
+
+on:
+  push:
+    branches: [main] # Only main branch - trunk-based development
+  workflow_dispatch: # Allow manual deployments
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ARTIFCAT_NAME: webapi-${{ github.sha }}-${{ github.run_number }}
+  CARGO_TERM_COLOR: always
+  SQLX_VERSION: 0.8.0
+  SQLX_FEATURES: "rustls,postgres"
+  APP_USER: app
+  APP_USER_PWD: secret
+  APP_DB_NAME: blockbuilder
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    # Service containers to run alongside the `test` container job
+    services:
+      postgres:
+        # Docker Hub image
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+    steps:
+      # Downloads a copy of the code in your repository
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      # This Github Action installs a Rust toolchain using rustup. It is designed for one-line concise usage and good defaults.
+      # It also takes care of caching intermediate build artifacts.
+      - name: Install the Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+
+      - name: Install sqlx/cli
+        run:
+          cargo install sqlx-cli
+          --version=${{ env.SQLX_VERSION }}
+          --features ${{ env.SQLX_FEATURES }}
+          --no-default-features
+          --locked
+          # The --locked flag can be used to force Cargo to use the packaged Cargo.lock file if it is available.
+          # This may be useful for ensuring reproducible builds, to use the exact same set of dependencies that were available when the package was published.
+          # It may also be useful if a newer version of a dependency is published that no longer builds on your system, or has other problems
+
+      - name: Create app user in Postgres
+        run: |
+          sudo apt-get install postgresql-client
+
+          # Create the application user
+          CREATE_QUERY="CREATE USER ${APP_USER} WITH PASSWORD '${APP_USER_PWD}';"
+          PGPASSWORD="password" psql -U "postgres" -h "localhost" -c "${CREATE_QUERY}"
+
+          # Grant create db privileges to the app user
+          GRANT_QUERY="ALTER USER ${APP_USER} CREATEDB;"
+          PGPASSWORD="password" psql -U "postgres" -h "localhost" -c "${GRANT_QUERY}"
+
+      - name: Migrate database
+        run: |
+          SKIP_DOCKER=true ./scripts/init_db.sh
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Check that queries are fresh
+        run: cargo sqlx prepare --workspace --check -- --all-targets
+
+  create-release:
+    name: Create Release 📦
+    runs-on: ubuntu-latest
+    needs: [test]
+    permissions:
+      contents: write
+      actions: read
+      issues: write
+      pull-requests: write
+      id-token: write
+      packages: write
+    outputs:
+      new_release_published: ${{ steps.semantic.outputs.new_release_published }}
+      new_release_version: ${{ steps.semantic.outputs.new_release_version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          registry-url: "https://npm.pkg.github.com"
+      - name: Give Prepare Script permissions
+        run: |
+          cd ./ci 
+          chmod +x prepare.sh
+      - name: Semantic Release
+        id: semantic
+        uses: cycjimmy/semantic-release-action@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPEN_API_FILE: "../open-api/blockbuilder-api.spec.yaml"
+          SDK_OUTPUT: "./src/client"
+        with:
+          extra_plugins: |
+            @semantic-release/git
+            @semantic-release/exec
+            @semantic-release/changelog
+
+      - name: Set up Docker Buildx
+        if: steps.semantic.outputs.new_release_published == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Azure Container Registry (ACR)
+        if: steps.semantic.outputs.new_release_published == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.AZURE_CONTAINER_REGISTRY_NAME }}.azurecr.io
+          username: ${{ secrets.AZURE_REGISTRY_USERNAME }}
+          password: ${{ secrets.AZURE_REGISTRY_PASSWORD }}
+
+      - name: Build and push App Image
+        if: steps.semantic.outputs.new_release_published == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: acrmos.azurecr.io/blockbuilder-api:${{ steps.semantic.outputs.new_release_version }}
+          file: deploy/webapi/Dockerfile
+
+      - name: Build and push Docs Image
+        if: steps.semantic.outputs.new_release_published == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: acrmos.azurecr.io/blockbuilder-api-docs:${{ steps.semantic.outputs.new_release_version }}
+          file: deploy/docs/Dockerfile
+
+  deploy-staging:
+    runs-on: ubuntu-latest
+    needs: create-release
+    if: needs.create-release.outputs.new_release_published == 'true'
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_CONTAINER_APPS_ENVIRONMENT_NAME: ${{ vars.AZURE_CONTAINER_APPS_ENVIRONMENT_NAME }}
+      AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN: mos.australiaeast.azurecontainerapps.io
+      AZURE_CONTAINER_REGISTRY_NAME: ${{ vars.AZURE_CONTAINER_REGISTRY_NAME }}
+      AZURE_CONTAINER_REGISTRY_ENDPOINT: acrmos.azurecr.io
+      AZURE_LOG_ANALYTICS_WORKSPACE_NAME: ${{ vars.AZURE_LOG_ANALYTICS_WORKSPACE_NAME }}
+      MANAGED_IDENTITY_NAME: ${{ vars.MANAGED_IDENTITY_NAME }}
+      POSTGRES_KV_NAME: ${{ vars.POSTGRES_KV_NAME }}
+      POSTGRES_SERVER_NAME: ${{ vars.POSTGRES_SERVER_NAME }}
+      AZURE_CONTAINER_IMAGE_TAG: blockbuilder-api:${{ needs.create-release.outputs.new_release_version }}
+      AZURE_CONTAINER_IMAGE: acrmos.azurecr.io/blockbuilder-api:${{ needs.create-release.outputs.new_release_version }}
+      AZURE_CONTAINER_DOCS_IMAGE: acrmos.azurecr.io/blockbuilder-api-docs:${{ needs.create-release.outputs.new_release_version }}
+      #STORAGE_ACCOUNT_NAME: ${{ vars.STORAGE_ACCOUNT_NAME }}
+      #STORAGE_CONTAINER_NAME: ${{ vars.STORAGE_CONTAINER_NAME }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install azd
+        uses: Azure/setup-azd@v2
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.x
+            9.x
+            10.x
+
+      - name: Log in with AZD
+        run: |
+          azd auth login `
+            --client-id "$Env:AZURE_CLIENT_ID" `
+            --federated-credential-provider "github" `
+            --tenant-id "$Env:AZURE_TENANT_ID"
+        shell: pwsh
+
+      - name: Provision Infrastructure
+        run: |
+          azd provision --no-prompt
+        working-directory: ./src/aspire/aspire.AppHost
+        env:
+          AZURE_POSTGRES_PASS: ${{ secrets.AZURE_POSTGRES_PASS }}
+          AZURE_POSTGRES_USER: ${{ secrets.AZURE_POSTGRES_USER }}
+
+      - name: Deploy Application
+        run: |
+          azd deploy --no-prompt
+        working-directory: ./src/aspire/aspire.AppHost
+        env:
+          AZURE_POSTGRES_PASS: ${{ secrets.AZURE_POSTGRES_PASS }}
+          AZURE_POSTGRES_USER: ${{ secrets.AZURE_POSTGRES_USER }}
+
+      - name: Login with Azure Credentials
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Add Entra Auth to Docs
+        env:
+          CONTAINER_APP_NAME: "blockbuilder-docs"
+          CLIENT_ID: ${{ vars.AZURE_DOCS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.AZURE_DOCS_CLIENT_SECRET }}
+          TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          chmod +x ./ci/add-entra-auth.sh
+          ./ci/add-entra-auth.sh
+
+  notify-team:
+    name: Notify Team 💬
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - name: Notify deployment status
+        run: |
+          if [ "${{ needs.deploy-to-staging.result }}" == "success" ]; then
+            echo "BlockBuilder API: ✅ Deployment successful!"
+            # Add Slack/Teams notification here if needed
+            # curl -X POST -H 'Content-type: application/json' \
+            #   --data '{"text":"🚀 Staging deployed: https://${{ secrets.AZURE_WEBAPP_DOMAIN }}.azurewebsites.net"}' \
+            #   ${{ secrets.SLACK_WEBHOOK_URL }}
+          else
+            echo "❌ Deployment failed - team should be notified"
+            # Add failure notification here
+          fi

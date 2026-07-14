@@ -1,0 +1,1425 @@
+openapi: 3.0.4
+info:
+  title: BlockBuilder App
+  description: _Server api specification for the BlockBuilder application._
+  version: 0.0.1-alpha
+  contact:
+    name: Support
+    email: supper@functionallogix.com
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+paths:
+  /_ping:
+    get:
+      tags:
+        - health
+      summary: Gets the current server connection status.
+      description:
+        The built in _ping route will tell your load balancer everything is
+        up.
+      operationId: getPing
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+  /health_check:
+    get:
+      tags:
+        - health
+      summary: Gets the current server health.
+      description: The built in _health route will tell you that     you have
+        configured your app properly.
+      operationId: getHealth
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+  /api/auth/login:
+    summary: Login
+    description: |
+      This resource is used to log a user in.
+    post:
+      operationId: login
+      tags:
+        - auth
+      summary: logs a user in
+      description: |
+        Logs a user in
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginPayload"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserCredentials"
+  /api/auth/register:
+    summary: Register
+    description: |
+      This resource is used to register a new user.
+    post:
+      operationId: register
+      tags:
+        - auth
+      summary: registers a user
+      description: |
+        Registers a user in
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginPayload"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserCredentials"
+  /api/blocks:
+    summary: Represents all blocks
+    description: |
+      This resource represents all blocks in the system.
+    get:
+      operationId: getAllBlocks
+      tags:
+        - blocks
+      summary: Gets a list of blocks
+      description: |
+        Returns a list of all blocks in the system.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Block"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      operationId: createBlock
+      tags:
+        - blocks
+      summary: Creatd a new block
+      description: |
+        Creates a new block and returns it.
+            security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the new block.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlockForCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Block"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          description: Server Error
+  /api/blocks/{blockId}:
+    summary: Represents a block
+    description: >
+      This resource represents an individual block in the system. Each block
+      is identified by a numeric `id`.
+    get:
+      operationId: getBlockById
+      tags:
+        - blocks
+      summary: Gets a block by  ID
+      description: |
+        Returns a block, if it exists, from the database.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: blockId
+          in: path
+          description: Block ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Block"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested block.
+    delete:
+      operationId: deleteBlock
+      tags:
+        - blocks
+      summary: Deletes the block with the specified ID.
+      description: Deletes the block with the specified ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: blockId
+          in: path
+          description: Block ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Block was deleted.
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    patch:
+      operationId: updateBlockById
+      tags:
+        - blocks
+      summary: Updates a block by ID.
+      description: Updates a block by the specified ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: blockId
+          in: path
+          description: Block ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: details of updated block
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlockForUpdate"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Not Found
+  /api/blocks/{blockId}/pillars:
+    summary: Represents all pillars
+    description: |
+      This resource represents all pillars in a block.
+    parameters:
+      - name: blockId
+        in: path
+        description: Block ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: createPillar
+      tags:
+        - blocks
+      summary: Creats a new pillar
+      description: |
+        Creates a new pillar and returns it.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the new pillar.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PillarForCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pillar"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          description: Server Error
+    get:
+      operationId: getAllPillarsInBlock
+      tags:
+        - pillars
+      summary: Gets all of the pillars associated with the block by ID
+      description: |
+        Gets all of the pillars associated to a block. Takes the blocks ID.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pillar"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested block.
+  /api/blocks/{blockId}/pillars/{pillarId}:
+    summary: Represents a pillar in a block
+    description: |
+      This resource represents a pillar in the a block.
+    parameters:
+      - name: blockId
+        in: path
+        description: Block ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: pillarId
+        in: path
+        description: Pillar ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updatePillarInBlock
+      tags:
+        - pillars
+      summary: Updates a pillar by ID in a block by ID
+      description: |
+        Updates a pillar in a block. Takes the block ID Takes the pillar ID
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the updated pillar.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PillarForUpdate"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested block or pillar.
+    delete:
+      operationId: deletePillarInBlock
+      tags:
+        - pillars
+      summary: Deletes a pillar by ID from a block by ID
+      description: |
+        Deletes a pillar from a block Takes the Block ID Takes the Pillar ID
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pillar"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the block or pillar.
+  /api/blocks/{blockId}/tasks:
+    summary: Represents all tasks
+    description: |
+      This resource represents all tasks in a block.
+    parameters:
+      - name: blockId
+        in: path
+        description: Block ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: createTask
+      tags:
+        - tasks
+      summary: Creates a new Task
+      description: |
+        Create a new Task and returns it.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the new task.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskForCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          description: Server Error
+    get:
+      operationId: getAllTasksInBlock
+      tags:
+        - tasks
+      summary: Gets all of the tasks associated with the block by ID
+      description: |
+        Gets all of the tasks associated to a block. Takes the blocks ID.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TaskWithCrewInformation"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested block.
+  /api/blocks/{blockId}/tasks/{taskId}:
+    summary: Represents a task in a block
+    description: |
+      This resource represents a task in the a block.
+    parameters:
+      - name: blockId
+        in: path
+        description: Block ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        description: Task ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updateTaskInBlock
+      tags:
+        - tasks
+      summary: Updates a task by ID in a block by ID
+      description: |
+        Updates a task in a block. Takes the block ID Takes the task ID
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the updated task.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskForUpdate"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested block or task.
+    delete:
+      operationId: deleteTaskInBlock
+      tags:
+        - tasks
+      summary: Deletes a task by ID from a block by ID
+      description: |
+        Deletes a task from a block Takes the Block ID Takes the Task ID
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the block or task.
+  /api/blocks/{blockId}/chainages:
+    summary: Represents all chainages
+    description: |
+      This resource represents all chainages in a block.
+    parameters:
+      - name: blockId
+        in: path
+        description: Block ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: createChainage
+      tags:
+        - longwall_chainages
+      summary: Creates a new chainage
+      description: |
+        Creates a new chainage and returns it.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the new chainage.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChainageForCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chainage"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          description: Server Error
+    get:
+      operationId: getAllChainagesInBlock
+      tags:
+        - longwall_chainages
+      summary: Gets all of the chainages associated with the block by ID
+      description: >
+        Gets all of the chainages associated to a block. Takes the blocks ID.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chainage"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested block.
+  /api/blocks/{blockId}/chainages/{chainageId}:
+    summary: Represents a chainage in a block
+    description: |
+      This resource represents a chainage in the a block.
+    parameters:
+      - name: blockId
+        in: path
+        description: Block ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: chainageId
+        in: path
+        description: Chainage ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updateChainageInBlock
+      tags:
+        - longwall_chainages
+      summary: Updates a chainage by ID in a block by ID
+      description: >
+        Updates a chainage in a block. Takes the block ID Takes the chainage
+        ID
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the updated chainage.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChainageForUpdate"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested block or chainage.
+    delete:
+      operationId: deleteChainageInBlock
+      tags:
+        - longwall_chainages
+      summary: Deletes a chainage by ID from a block by ID
+      description: >
+        Deletes a chainage from a block Takes the Block ID Takes the
+        Chainage ID
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chainage"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the block or chainage.
+  /api/blocks/{blockId}/monorail:
+    summary: Represents the monorail
+    description: |
+      This resource repreents the monorail for a given block.
+    parameters:
+      - name: blockId
+        in: path
+        description: Block ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: addMonorailChainage
+      tags:
+        - monorail_chainages
+      summary: Add a new monorail chainage
+      description: |
+        Creates a new monorail chainage and returns it.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the new chainage.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChainageForCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chainage"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          description: Server Error
+    get:
+      operationId: getMonorail
+      tags:
+        - monorail_chainages
+      summary: Gets the monorail
+      description: |
+        Returns a monorail containing an array of chainage.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monorail"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the block.
+  /api/blocks/{blockId}/monorail/{chainageId}:
+    summary: Represents a monorail chainage in a block
+    description: |
+      This resource represents a chainage in the monorail.
+    parameters:
+      - name: blockId
+        in: path
+        description: Block ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: chainageId
+        in: path
+        description: Chainage ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updateChainageInMonorail
+      tags:
+        - monorail_chainages
+      summary: Updates a chainage by ID in a block's monorail by ID
+      description: >
+        Updates a chainage in a block's monorail. Takes the block ID Takes the chainage
+        ID
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the updated chainage.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChainageForUpdate"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested block or chainage.
+    delete:
+      operationId: deleteChainageInMonorail
+      tags:
+        - monorail_chainages
+      summary: Deletes a chainage by ID from a block's monorail by ID
+      description: >
+        Deletes a chainage from a block's monorail Takes the Block ID Takes the
+        Chainage ID
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chainage"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the block or chainage.
+  /api/crews:
+    summary: Represents all crews
+    description: |
+      This resource represents all crews in the system.
+    get:
+      operationId: getAllCrews
+      tags:
+        - crews
+      summary: Gets a list of crews
+      description: |
+        Returns a list of all crews in the system.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Crew"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      operationId: createCrew
+      tags:
+        - crews
+      summary: Creates a new crew
+      description: |
+        Creates a new crew and returns it.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the new crew.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrewForCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Crew"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          description: Server Error
+  /api/crews/{crewId}:
+    summary: Represents a crew
+    description: >
+      This resource represents an individual crew in the system. Each crew
+      is identified by a numeric `id`.
+    get:
+      operationId: getCrewById
+      tags:
+        - crews
+      summary: Gets a crew by ID
+      description: |
+        Returns a crew, if it exists, from the database.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: crewId
+          in: path
+          description: Crew ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Crew"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested crew.
+    delete:
+      operationId: deleteCrew
+      tags:
+        - crews
+      summary: Deletes the crew with the specified ID.
+      description: Deletes the crew with the specified ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: crewId
+          in: path
+          description: Crew ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Crew"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Not Found
+    patch:
+      operationId: updateCrewById
+      tags:
+        - crews
+      summary: Updates a crew by ID.
+      description: Updates a crew by the specified ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: crewId
+          in: path
+          description: Crew ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: details of updated crew
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrewForUpdate"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Not Found
+  /api/task_templates:
+    summary: Represents all task templates
+    description: |
+      This resource represents all task templates in the system.
+    get:
+      operationId: getAllTaskTemplates
+      tags:
+        - task_templates
+      summary: Gets a list of task templates
+      description: |
+        Returns a list of all task templates in the system.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TaskTemplate"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      operationId: createTaskTemplate
+      tags:
+        - task_templates
+      summary: Creates a new task template
+      description: |
+        Creates a new crew and returns it.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Object defining the new task template.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskTemplateForCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskTemplate"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          description: Server Error
+  /api/task_templates/{taskTemplateId}:
+    summary: Represents a task template
+    description: >
+      This resource represents an individual task template in the system.
+      Each crew is identified by a numeric `id`.
+    get:
+      operationId: getTaskTemplateById
+      tags:
+        - task_templates
+      summary: Gets a task template by ID
+      description: |
+        Returns a task template, if it exists, from the database.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: taskTemplateId
+          in: path
+          description: Task Template ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskTemplate"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Could not find the requested task template.
+    delete:
+      operationId: deleteTaskTemplate
+      tags:
+        - task_templates
+      summary: Deletes the task template with the specified ID.
+      description: Deletes the task template with the specified ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: taskTemplateId
+          in: path
+          description: Task Template ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskTemplate"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Not Found
+    patch:
+      operationId: updateTaskTemplateById
+      tags:
+        - task_templates
+      summary: Updates a task template by ID.
+      description: Updates a task template by the specified ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: taskTemplateId
+          in: path
+          description: Task Template ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: details of updated task template
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskTemplateForUpdate"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Not Found
+components:
+  schemas:
+    LoginPayload:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    NewUserPayload:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    UserCredentials:
+      type: object
+      properties:
+        token:
+          type: string
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+    Block:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        title:
+          type: string
+        total_length_metres:
+          type: integer
+        current_chainage_metres:
+          type: integer
+        status:
+          type: string
+          enum:
+            - draft
+            - in progress
+            - complete
+        image_path:
+          type: string
+          format: uri
+    BlockForCreate:
+      type: object
+      properties:
+        title:
+          type: string
+        total_length_metres:
+          type: integer
+        image:
+          type: string
+          format: uri
+      required:
+        - title
+        - total_length_metres
+    BlockForUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        total_length_metres:
+          type: integer
+        current_chainage_metres:
+          type: integer
+        status:
+          type: string
+          enum:
+            - draft
+            - in progress
+            - complete
+        image_path:
+          type: string
+          format: uri
+    Pillar:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        length_metres:
+          type: integer
+        gateroad:
+          type: string
+          enum:
+            - maingate
+            - tailgate
+        cut_through:
+          type: string
+        inbye_angle_degrees:
+          type: integer
+        outbye_angle_degrees:
+          type: integer
+        block_id:
+          type: string
+          format: uuid
+    PillarForCreate:
+      type: object
+      properties:
+        length_metres:
+          type: integer
+        gateroad:
+          type: string
+          enum:
+            - maingate
+            - tailgate
+        cut_through:
+          type: string
+        inbye_angle_degrees:
+          type: integer
+        outbye_angle_degrees:
+          type: integer
+      required:
+        - length_metres
+        - gateroad
+        - cut_through
+        - inbye_angle_degrees
+        - outbye_angle_degrees
+
+    PillarForUpdate:
+      type: object
+      properties:
+        length_metres:
+          type: integer
+        cut_through_number:
+          type: integer
+        inbye_angle_degrees:
+          type: integer
+        outbye_angle_degrees:
+          type: integer
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        name:
+          type: string
+        detail:
+          type: string
+        warning_distance_metres:
+          type: integer
+        alarm_distance_metres:
+          type: integer
+        is_complete:
+          type: boolean
+        completed_at:
+          type: string
+          format: date-time
+        position_x_metres:
+          type: integer
+        position_y_metres:
+          type: integer
+        crew_completed:
+          type: string
+          format: uuid
+        block_id:
+          type: string
+          format: uuid
+    TaskWithCrewInformation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        name:
+          type: string
+        detail:
+          type: string
+        warning_distance_metres:
+          type: integer
+        alarm_distance_metres:
+          type: integer
+        is_complete:
+          type: boolean
+        completed_at:
+          type: string
+          format: date-time
+        position_x_metres:
+          type: integer
+        position_y_metres:
+          type: integer
+        crew_completed:
+          type: string
+          format: uuid
+        crew_completed_name:
+          type: string
+        crew_completed_colour:
+          type: string
+          format: HexCode
+        block_id:
+          type: string
+          format: uuid
+    TaskForCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        detail:
+          type: string
+        warning_distance_metres:
+          type: integer
+        alarm_distance_metres:
+          type: integer
+        position_x_metres:
+          type: integer
+        position_y_metres:
+          type: integer
+      required:
+        - name
+        - detail
+        - warning_distance_metres
+        - alarm_distance_metres
+        - position_x_metres
+        - position_y_metres
+    TaskForUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        detail:
+          type: string
+        warning_distance_metres:
+          type: integer
+        alarm_distance_metres:
+          type: integer
+        position_x_metres:
+          type: integer
+        position_y_metres:
+          type: integer
+        crew_completed:
+          type: string
+          format: uuid
+    Crew:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        name:
+          type: string
+        colour:
+          type: string
+          format: HexCode
+    CrewForCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        colour:
+          type: string
+          format: HexCode
+      required:
+        - name
+        - colour
+    CrewForUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        colour:
+          type: string
+          format: HexCode
+    Monorail:
+      type: object
+      properties:
+        chainages:
+          type: array
+          description: A list of chainages
+          items:
+            $ref: "#/components/schemas/Chainage"
+    Chainage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        lenth_metres:
+          type: integer
+        starting_position_metres:
+          type: integer
+        block_id:
+          type: string
+          format: uuid
+        crew_completed:
+          type: string
+          format: uuid
+    ChainageForCreate:
+      type: object
+      properties:
+        lenth_metres:
+          type: integer
+        starting_position_metres:
+          type: integer
+        crew_completed:
+          type: string
+          format: uuid
+      required:
+        - length_metres
+        - starting_position_metres
+        - crew_completed
+    ChainageForUpdate:
+      type: object
+      properties:
+        lenth_metres:
+          type: integer
+        starting_position_metres:
+          type: integer
+        crew_completed:
+          type: integer
+    TaskTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        name:
+          type: string
+        warning_distance_metres:
+          type: integer
+        alarm_distance_metres:
+          type: integer
+        workgroup:
+          type: string
+    TaskTemplateForCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        warning_distance_metres:
+          type: integer
+        alarm_distance_metres:
+          type: integer
+        workgroup:
+          type: string
+      required:
+        - name
+        - workgroup
+        - warning_distance_metres
+        - alarm_distance_metres
+    TaskTemplateForUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        warning_distance_metres:
+          type: integer
+        alarm_distance_metres:
+          type: integer
+
+  responses:
+    UnauthorizedError:
+      description: Authorisation token is missing or invalid
+  securitySchemes:
+    basicHttpAuthentication:
+      description: Basic HTTP Authentication
+      type: http
+      scheme: Basic
+tags:
+  - name: health
+  - name: auth
+  - name: blocks
+  - name: pillars
+  - name: longwall_chainages
+  - name: tasks
+  - name: crews
+  - name: monorail_chainages
+  - name: task_templates

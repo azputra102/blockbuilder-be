@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from blocks where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "484998ec221f8d46c9d4fdb99f8fc887db7d169f0f75b3f5df5b708dd32dfe4c"
+}

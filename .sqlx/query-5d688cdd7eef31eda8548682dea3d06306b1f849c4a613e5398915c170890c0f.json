@@ -1,0 +1,69 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            update blocks\n            set title = coalesce($1, blocks.title),\n                total_length_metres = coalesce($2, blocks.total_length_metres),\n                status = coalesce($3, blocks.status),\n                current_chainage_metres = coalesce($4, blocks.current_chainage_metres),\n                updated_at = $5\n            where id = $6\n            returning *\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "total_length_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "current_chainage_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "image_path",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Text",
+        "Int4",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "5d688cdd7eef31eda8548682dea3d06306b1f849c4a613e5398915c170890c0f"
+}

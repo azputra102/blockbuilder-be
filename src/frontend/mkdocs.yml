@@ -1,0 +1,110 @@
+site_name: Block Builder Docs
+site_url: https://example.com/docs/
+
+repo_url: https://github.com/functionallogix/block-builder-frontend.git
+repo_name: Block-Builder-Frontend
+edit_uri: Block-Builder-Frontend/docs/
+
+theme:
+  name: material
+  custom_dir: docs/theme/overrides
+  logo: assets/logo-white.svg
+  favicon: assets/logo.svg
+  features:
+    - content.code.copy
+    - content.code.annotate 
+    - navigation.tabs
+    - navigation.tabs.sticky
+
+  palette:
+
+    # Palette toggle for automatic mode
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+
+    # Palette toggle for light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default 
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+
+    # Palette toggle for dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+
+nav:
+  - Home: index.md
+  - Guides:
+    - Custom Home Page: guides/custom-home.md
+    - Creating Docs: guides/creating-docs.md
+  - Authentication:
+    - Login: guides/authentication/login.md
+  - Block Management:
+    - Create Block: guides/block/create-block.md
+    - Edit Block: guides/block/edit-block.md
+    - Delete Block: guides/block/delete-block.md
+  - Crew Management:
+    - Create Crew: guides/crew/create-crew.md
+    - Update Crew: guides/crew/update-crew.md
+    - Delete Crew: guides/crew/delete-crew.md
+    - List Crew: guides/crew/list-crew.md
+  - Pillar Management:
+    - Create Pillar: guides/pillar/create-pillar.md
+    - Update Pillar: guides/pillar/update-pillar.md
+    - Delete Pillar: guides/pillar/delete-pillar.md
+    - Lock Pillar: guides/pillar/lock-pillar.md
+  - Chainage Management:
+    - Create Chainage: guides/chainage/create-chainage.md
+    - Update Chainage: guides/chainage/update-chainage.md
+    - View Chainage Details: guides/chainage/detail-chainage.md
+    - Delete Chainage: guides/chainage/delete-chainage.md
+    - Drag and Drop Chainage: guides/chainage/drag-n-drop-chainage.md
+    - Change Chainage View by Crew: guides/chainage/change-chainage-view-by-crew.md
+  - Monorail Chainage Management:
+    - Add Chainage: guides/chainage/monorail-add-chainage.md
+    - Add More Chainage: guides/chainage/monorail-add-more-chainage.md
+    - Edit Chainage: guides/chainage/monorail-edit-chainage.md
+    - Delete Chainage: guides/chainage/monorail-delete-chainage.md
+  - Task Management:
+    - Create Task: guides/task/create-task.md
+    - Create Task from Template: guides/task/create-task-from-template.md
+    - View Task Details: guides/task/detail-task.md
+    - Update Task: guides/task/update-task.md
+    - Delete Task: guides/task/delete-task.md
+    - List Task: guides/task/list-task.md
+    - Task Warning Need Completed: guides/task/task-warning-need-completed.md
+    - Task Alert Need Completed: guides/task/task-alert-need-completed.md
+    - Completed Warning Task: guides/task/completed-warning-task.md
+    - Completed Alert Task: guides/task/completed-alert-task.md
+  - Task Template Management:
+    - Create Template: guides/task-template/create-template.md
+    - Update Template: guides/task-template/update-template.md
+    - Delete Template: guides/task-template/delete-template.md
+
+markdown_extensions: 
+  - attr_list
+  - admonition
+  - tables
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.details
+
+plugins:
+  - offline
+

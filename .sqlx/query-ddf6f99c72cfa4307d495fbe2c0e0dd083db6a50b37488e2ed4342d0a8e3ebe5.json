@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            update pillars\n            set\n                length_metres = coalesce($1, length_metres),\n                cut_through = coalesce($2, cut_through),\n                inbye_angle_degrees = coalesce($3, inbye_angle_degrees),\n                outbye_angle_degrees = coalesce($4, outbye_angle_degrees),\n                updated_at = $5\n            where block_id = $6 and id = $7\n            returning id, block_id, gateroad, length_metres, cut_through, inbye_angle_degrees, outbye_angle_degrees, created_at, updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "block_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "gateroad",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "length_metres",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "cut_through",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "inbye_angle_degrees",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "outbye_angle_degrees",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Int4",
+        "Int4",
+        "Timestamptz",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ddf6f99c72cfa4307d495fbe2c0e0dd083db6a50b37488e2ed4342d0a8e3ebe5"
+}

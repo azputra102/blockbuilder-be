@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            update task_templates\n            set name = $1,\n                detail = $2,\n                warning_distance_metres = $3,\n                alarm_distance_metres = $4,\n                workgroup = $5,\n                updated_at = $6\n            where id = $7\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4",
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f92f96b578dbc92dce20f1037129c4d6fb53d701225f6179cd47a3c605c56f57"
+}
