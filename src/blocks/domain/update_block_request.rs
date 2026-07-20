@@ -7,4 +7,5 @@ pub struct UpdateBlockRequest {
     pub status: Option<BlockStatus>,
     pub current_chainage_metres: Option<i32>,
     pub image_path: Option<String>,
+    pub mg_side: Option<String>,
 }

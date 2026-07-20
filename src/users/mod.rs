@@ -41,6 +41,13 @@ pub struct User {
     email: String,
     token: String,
     username: String,
+    /// Site role: planner | superintendent | geo_editor | deputy | engineer
+    #[serde(default = "default_role")]
+    role: String,
+}
+
+fn default_role() -> String {
+    "planner".into()
 }
 
 #[post("/auth/register")]
@@ -77,6 +84,7 @@ pub async fn create_user(
             email: new_user.email,
             token: AuthUser { user_id }.to_jwt(config),
             username: new_user.username,
+            role: "planner".into(),
         },
     }))
 }
@@ -89,13 +97,13 @@ async fn login_user(
 ) -> Result<HttpResponse, actix_web::Error> {
     log::info!("Logging in user");
     let login_request = login_request.into_inner();
-    let user = sqlx::query!(
+    let user = sqlx::query_as::<_, (Uuid, String, String, String, String)>(
         r#"
-            select id, email, username, password_hash
+            select id, email, username, password_hash, coalesce(role, 'planner') as role
             from user_accounts where username = $1
         "#,
-        login_request.user.username,
-    )
+        )
+    .bind(&login_request.user.username)
     .fetch_optional(db_pool.get_ref())
     .await
     .map_err(actix_web::error::ErrorInternalServerError)?
@@ -103,15 +111,18 @@ async fn login_user(
         "Invalid username or password",
     ))?;
 
-    verify_password(login_request.user.password, user.password_hash)
+    let (user_id, email, username, password_hash, role) = user;
+
+    verify_password(login_request.user.password, password_hash)
         .await
         .map_err(|e| actix_web::error::ErrorUnauthorized(e.to_string()))?;
 
     Ok(HttpResponse::Ok().json(UserBody {
         user: User {
-            email: user.email,
-            token: AuthUser { user_id: user.id }.to_jwt(config),
-            username: user.username,
+            email,
+            token: AuthUser { user_id }.to_jwt(config),
+            username,
+            role,
         },
     }))
 }

@@ -28,7 +28,25 @@ pub async fn create_crew(
                 .append_header(("Location", location_uri))
                 .json(new_crew)
         }
-        Err(_e) => HttpResponse::InternalServerError().finish(),
+        Err(e) => {
+            log::error!("Failed to create crew: {:?}", e);
+            if is_unique_violation(&e) {
+                HttpResponse::Conflict().json(serde_json::json!({
+                    "error": "A crew with that name already exists"
+                }))
+            } else {
+                HttpResponse::InternalServerError().json(serde_json::json!({
+                    "error": "Failed to create crew"
+                }))
+            }
+        }
+    }
+}
+
+fn is_unique_violation(e: &sqlx::Error) -> bool {
+    match e {
+        sqlx::Error::Database(db) => db.code().as_deref() == Some("23505"),
+        _ => false,
     }
 }
 

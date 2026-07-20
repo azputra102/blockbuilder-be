@@ -4,6 +4,7 @@ use opentelemetry::global;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::collab::{self, CollabHubHandle};
 use crate::users::extractor::AuthUser;
 
 pub struct CreateNewTaskRequest {
@@ -99,6 +100,7 @@ async fn create(
     json: web::Json<CreateJsonData>,
     auth_user: AuthUser,
     db_pool: web::Data<PgPool>,
+    hub: web::Data<CollabHubHandle>,
 ) -> impl Responder {
     log::info!(
         block_id:% = block_id,
@@ -119,6 +121,15 @@ async fn create(
     match insert_new_task(&db_pool, &block_id, &new_task_request).await {
         Ok(new_task) => {
             log::info!("New task details have been saved");
+            collab::emit(
+                &hub,
+                "task",
+                "created",
+                Some(*block_id),
+                Some(new_task.id),
+                Some(auth_user.user_id),
+                Some(new_task.name.clone()),
+            );
 
             let location_uri = format!("/api/tasks/{}", new_task.id);
 
@@ -282,6 +293,7 @@ pub async fn update(
     json: web::Json<UpdateTaskRequest>,
     auth_user: AuthUser,
     db_pool: web::Data<PgPool>,
+    hub: web::Data<CollabHubHandle>,
 ) -> impl Responder {
     log::info!(
         block_id:% = path.0,
@@ -292,7 +304,18 @@ pub async fn update(
     let (block_id, id) = path.into_inner();
 
     match update_task(&db_pool, &block_id, &id, &json).await {
-        Ok(updated_task) => HttpResponse::Ok().json(updated_task),
+        Ok(updated_task) => {
+            collab::emit(
+                &hub,
+                "task",
+                "updated",
+                Some(block_id),
+                Some(id),
+                Some(auth_user.user_id),
+                Some(updated_task.name.clone()),
+            );
+            HttpResponse::Ok().json(updated_task)
+        }
         Err(e) => {
             log::error!("Failed to update task: {:?}", e);
             HttpResponse::InternalServerError().finish()
@@ -346,6 +369,7 @@ pub async fn delete(
     path: web::Path<(Uuid, Uuid)>,
     auth_user: AuthUser,
     db_pool: web::Data<PgPool>,
+    hub: web::Data<CollabHubHandle>,
 ) -> impl Responder {
     log::info!(
         block_id:% = path.0,
@@ -356,7 +380,18 @@ pub async fn delete(
 
     let (block_id, id) = path.into_inner();
     match delete_task(&db_pool, &block_id, &id).await {
-        Ok(1..) => HttpResponse::NoContent().finish(),
+        Ok(1..) => {
+            collab::emit(
+                &hub,
+                "task",
+                "deleted",
+                Some(block_id),
+                Some(id),
+                Some(auth_user.user_id),
+                None,
+            );
+            HttpResponse::NoContent().finish()
+        }
         Ok(0) => HttpResponse::NotFound().finish(),
         Err(e) => {
             log::error!("Failed to delete task: {:?}", e);

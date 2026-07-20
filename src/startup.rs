@@ -1,5 +1,6 @@
 use crate::{
-    blocks, crews, longwall_chainages, monorail_chainages, pillars, task_templates, tasks, users,
+    blocks, collab, crews, face_ops, geo, longwall_chainages, monorail_chainages, pillars,
+    planning, task_templates, tasks, users, wear,
 };
 use crate::{
     configuration::{DatabaseSettings, Settings},
@@ -67,6 +68,7 @@ pub fn run(
     // Wrap the connection in a smart pointer
     let db_pool = web::Data::new(db_pool);
     let configuration = web::Data::new(configuration);
+    let collab_hub = web::Data::new(collab::CollabHub::new());
     let server = HttpServer::new(move || {
         // Configure CORS
         let cors = if &configuration.application.cors_location != "*" {
@@ -77,6 +79,8 @@ pub fn run(
                     header::CONTENT_TYPE,
                     header::ACCEPT,
                     header::AUTHORIZATION,
+                    header::UPGRADE,
+                    header::CONNECTION,
                 ])
                 .supports_credentials()
         } else {
@@ -88,16 +92,21 @@ pub fn run(
                     header::CONTENT_TYPE,
                     header::ACCEPT,
                     header::AUTHORIZATION,
+                    header::UPGRADE,
+                    header::CONNECTION,
                 ])
         };
 
         App::new()
             .wrap(cors)
             .wrap(RequestTracing::new())
+            .app_data(collab_hub.clone())
             .service(
                 web::scope("/api")
                     .service(users::create_user)
                     .service(users::login_user)
+                    // Live multi-user collaboration (WebSocket)
+                    .route("/collab/ws", web::get().to(collab::collab_ws))
                     .service(blocks::setup)
                     .service(blocks::get)
                     .service(blocks::list)
@@ -133,6 +142,51 @@ pub fn run(
                     .service(task_templates::list)
                     .service(task_templates::update)
                     .service(task_templates::remove)
+                    // Wear / maintenance (longwall consumables — OCN catalogue)
+                    .service(wear::get_settings)
+                    .service(wear::update_settings)
+                    .service(wear::list_for_block)
+                    .service(wear::create_for_block)
+                    .service(wear::seed_defaults)
+                    .service(wear::get)
+                    .service(wear::update)
+                    .service(wear::zero_item)
+                    .service(wear::remove)
+                    .service(wear::list_measurements)
+                    .service(wear::add_measurement)
+                    .service(wear::delete_measurement)
+                    // Geological MPa polygons (Technical Services + field revise)
+                    .service(geo::list_for_block)
+                    .service(geo::create)
+                    .service(geo::update)
+                    .service(geo::remove)
+                    .service(geo::history)
+                    .service(geo::seed_from_block)
+                    .service(geo::approaching)
+                    .service(geo::list_documents)
+                    .service(geo::upload_document)
+                    .service(geo::get_document)
+                    .service(geo::delete_document)
+                    // Weekly / 24h / shift planning (process-room wall)
+                    .service(planning::ensure_week)
+                    .service(planning::get_week)
+                    .service(planning::update_cell)
+                    .service(planning::add_task)
+                    .service(planning::update_task)
+                    .service(planning::delete_task)
+                    .service(planning::lock_week)
+                    .service(planning::list_audit)
+                    .service(planning::shift_pack)
+                    .service(planning::window_24h)
+                    // Face creep centreline + MG/TG gas (mock | PI | Citect)
+                    .service(face_ops::get_creep_settings)
+                    .service(face_ops::update_creep_settings)
+                    .service(face_ops::list_creep)
+                    .service(face_ops::create_creep)
+                    .service(face_ops::delete_creep)
+                    .service(face_ops::get_gas)
+                    .service(face_ops::get_gas_settings)
+                    .service(face_ops::update_gas_settings)
                     .route("/health_check", web::get().to(health_check)), //.route("/task_templates", web::post().to(create_task_template)),
             )
             .app_data(db_pool.clone())

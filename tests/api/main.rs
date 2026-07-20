@@ -1,3 +1,4 @@
+mod always_on_smoke;
 pub mod blocks;
 pub mod crews;
 mod health_check;

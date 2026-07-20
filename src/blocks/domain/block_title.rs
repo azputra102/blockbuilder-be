@@ -6,7 +6,8 @@ impl BlockTitle {
     pub fn parse(s: String) -> Result<BlockTitle, String> {
         let is_empty_or_whitespace = s.trim().is_empty();
 
-        let is_too_long = s.graphemes(true).count() > 10;
+        // Practical block labels (panel / longwall names). Was 10 — too tight for site names.
+        let is_too_long = s.graphemes(true).count() > 64;
 
         let forbidden_characters = ['/', '"', '(', ')', '<', '>', '\\', '{', '}'];
         let contains_forbidden_characters = s.chars().any(|g| forbidden_characters.contains(&g));

@@ -1,0 +1,13 @@
+name,category,lifeTonnes,oemRef
+MG Sprocket,MG Drive,500000,OCN MG strategy / Scope Feb25
+TG Sprocket,TG Drive,500000,OCN TG strategy / Scope Feb25
+BSL Sprocket,BSL,500000,OCN BSL strategy 500KT / Scope Feb25
+Deck plate / sigma (MG),MG Drive,300000,OCN MG strategy Frame — deck plate and sigma wear
+Deck plate / sigma (BSL),BSL,300000,OCN BSL strategy structural — Deck Plate/Sigma
+Flight bars (AFC),AFC,100000,OCN BSL/MG flight bar wear; 100kt inspect cycle
+Flight bars (BSL),BSL,100000,OCN BSL chain & flights — 100kt offline inspections
+AFC / BSL chain,AFC,100000,OCN BSL strategy — 100000t chain and flight inspections
+Shearer drums,Shearer,250000,BB Scope Feb25; OCN shearer drum wear mapping
+Trapping shoes,Shearer,150000,OCN Shearer strategy HAUL — Trapping Shoe 150000T
+Skid shoes,Shearer,80000,OCN Shearer strategy HAUL — Skid Shoe
+Picks / pick blocks,Shearer,25000,OCN Shearer R-ARMS picks; Scope pick wear check

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select id, title, total_length_metres, status, current_chainage_metres, image_path, created_at, updated_at from blocks where id = $1",
+  "query": "select id, title, total_length_metres, status, current_chainage_metres, image_path, mg_side, created_at, updated_at from blocks",
   "describe": {
     "columns": [
       {
@@ -35,19 +35,22 @@
       },
       {
         "ordinal": 6,
+        "name": "mg_side",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "updated_at",
         "type_info": "Timestamptz"
       }
     ],
     "parameters": {
-      "Left": [
-        "Uuid"
-      ]
+      "Left": []
     },
     "nullable": [
       false,
@@ -57,8 +60,9 @@
       false,
       true,
       false,
+      false,
       false
     ]
   },
-  "hash": "6ce2ae1b1a8b855c7d732fa48f5b4b318d4b8dcca74bc2428dc5ec69ee18156f"
+  "hash": "cbed2259ec85e518b93c86a85ea86a9d6b59edce3ecced705b82cb1bf6e97b0d"
 }

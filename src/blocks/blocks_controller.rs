@@ -48,6 +48,21 @@ impl ResponseError for SetupError {
 struct SetupJsonData {
     title: String,
     total_length_metres: i32,
+    /// Optional: "top" (default) or "bottom" — which side is maingate
+    mg_side: Option<String>,
+}
+
+fn parse_mg_side(raw: Option<String>) -> Result<String, String> {
+    let s = raw
+        .unwrap_or_else(|| "top".into())
+        .trim()
+        .to_lowercase();
+    match s.as_str() {
+        "top" | "bottom" => Ok(s),
+        "mg_top" | "maingate_top" => Ok("top".into()),
+        "mg_bottom" | "maingate_bottom" => Ok("bottom".into()),
+        _ => Err("mg_side must be 'top' or 'bottom'".into()),
+    }
 }
 
 impl TryFrom<SetupJsonData> for SetupNewBlockRequest {
@@ -56,10 +71,12 @@ impl TryFrom<SetupJsonData> for SetupNewBlockRequest {
     fn try_from(value: SetupJsonData) -> Result<Self, Self::Error> {
         let title = BlockTitle::parse(value.title)?;
         let total_length_metres = BlockLength::parse(value.total_length_metres)?;
+        let mg_side = parse_mg_side(value.mg_side)?;
 
         Ok(Self {
             title,
             total_length_metres,
+            mg_side,
         })
     }
 }
@@ -99,8 +116,8 @@ pub async fn insert_new_block(
     let new_block = sqlx::query_as!(
         Block,
         r#"
-            insert into blocks (id, title, total_length_metres, status, current_chainage_metres, image_path, created_at, updated_at)
-            values ($1, $2, $3, $4, $5, $6, $7, $8) returning *
+            insert into blocks (id, title, total_length_metres, status, current_chainage_metres, image_path, mg_side, created_at, updated_at)
+            values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning *
         "#,
         Uuid::new_v4(),
         new_block.title.as_ref(),
@@ -108,6 +125,7 @@ pub async fn insert_new_block(
         BlockStatus::default().to_string(),
         0,
         "".to_string(),
+        new_block.mg_side,
         Utc::now(),
         Utc::now()
     )
@@ -142,7 +160,7 @@ pub async fn get_block(pool: &PgPool, id: Uuid) -> Result<Block, sqlx::Error> {
 
     let block = sqlx::query_as!(
         Block,
-        "select id, title, total_length_metres, status, current_chainage_metres, image_path, created_at, updated_at from blocks where id = $1",
+        "select id, title, total_length_metres, status, current_chainage_metres, image_path, mg_side, created_at, updated_at from blocks where id = $1",
         id
     )
         .fetch_one(pool)
@@ -172,7 +190,7 @@ pub async fn get_all_blocks(pool: &PgPool) -> Result<Vec<Block>, sqlx::Error> {
 
     let blocks = sqlx::query_as!(
         Block,
-        "select id, title, total_length_metres, status, current_chainage_metres, image_path, created_at, updated_at from blocks"
+        "select id, title, total_length_metres, status, current_chainage_metres, image_path, mg_side, created_at, updated_at from blocks"
     )
     .fetch_all(pool)
     .await?;
@@ -213,6 +231,12 @@ pub async fn update_block(
     log::info!("Updating a blocks details in the database");
 
     let block_status = updated_block.status.map(|status| status.to_string());
+    let mg_side = match updated_block.mg_side {
+        Some(ref s) => Some(parse_mg_side(Some(s.clone())).map_err(|e| {
+            sqlx::Error::Protocol(e.into())
+        })?),
+        None => None,
+    };
 
     let block = sqlx::query_as!(
         Block,
@@ -223,14 +247,16 @@ pub async fn update_block(
                 total_length_metres = coalesce($2, blocks.total_length_metres),
                 status = coalesce($3, blocks.status),
                 current_chainage_metres = coalesce($4, blocks.current_chainage_metres),
-                updated_at = $5
-            where id = $6
+                mg_side = coalesce($5, blocks.mg_side),
+                updated_at = $6
+            where id = $7
             returning *
         "#,
         updated_block.title,
         updated_block.total_length_metres,
         block_status,
         updated_block.current_chainage_metres,
+        mg_side,
         Utc::now(),
         id
     )

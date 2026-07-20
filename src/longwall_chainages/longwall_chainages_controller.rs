@@ -1,3 +1,4 @@
+use crate::collab::{self, CollabHubHandle};
 use crate::longwall_chainages::LongwallChainage;
 use crate::longwall_chainages::{AddLongwallChainageRequest, UpdateLongwallChainageRequest};
 use crate::users::extractor::AuthUser;
@@ -36,6 +37,7 @@ pub async fn add(
     json: Json<AddJsonData>,
     auth_user: AuthUser,
     db_pool: web::Data<PgPool>,
+    hub: web::Data<CollabHubHandle>,
 ) -> impl Responder {
     log::info!(
         block_id:% = block_id,
@@ -53,6 +55,15 @@ pub async fn add(
 
     match insert_new_chainage(&db_pool, *block_id, &add_longwall_chainage_request).await {
         Ok(new_chainage) => {
+            collab::emit(
+                &hub,
+                "chainage",
+                "created",
+                Some(*block_id),
+                Some(new_chainage.id),
+                Some(auth_user.user_id),
+                Some(format!("{} m segment", new_chainage.length_metres)),
+            );
             let location_uri = format!(
                 "/api/blocks/{}/chainages/{}",
                 new_chainage.block_id, new_chainage.id
@@ -185,6 +196,7 @@ pub async fn remove(
     path: web::Path<(Uuid, Uuid)>,
     auth_user: AuthUser,
     db_pool: web::Data<PgPool>,
+    hub: web::Data<CollabHubHandle>,
 ) -> impl Responder {
     log::info!(
         block_id:% = path.0,
@@ -192,9 +204,20 @@ pub async fn remove(
         user_id:% = auth_user.user_id;
         "Removing a longwall chainage from a block"
     );
-    let (_, id) = path.into_inner();
+    let (block_id, id) = path.into_inner();
     match delete_chainage(&db_pool, id).await {
-        Ok(1..) => HttpResponse::NoContent().finish(),
+        Ok(1..) => {
+            collab::emit(
+                &hub,
+                "chainage",
+                "deleted",
+                Some(block_id),
+                Some(id),
+                Some(auth_user.user_id),
+                None,
+            );
+            HttpResponse::NoContent().finish()
+        }
         Ok(0) => HttpResponse::NotFound().finish(),
         Err(e) => {
             log::error!("Failed to delete chainage: {:?}", e);
@@ -219,6 +242,7 @@ pub async fn update(
     auth_user: AuthUser,
     updated_chainage: web::Json<UpdateLongwallChainageRequest>,
     db_pool: web::Data<PgPool>,
+    hub: web::Data<CollabHubHandle>,
 ) -> impl Responder {
     log::info!(
         block_id:% = path.0,
@@ -233,7 +257,18 @@ pub async fn update(
     let (block_id, id) = path.into_inner();
     let updated_chainage = updated_chainage.into_inner();
     match update_chainage(block_id, id, updated_chainage, &db_pool).await {
-        Ok(chainage) => HttpResponse::Ok().json(chainage),
+        Ok(chainage) => {
+            collab::emit(
+                &hub,
+                "chainage",
+                "updated",
+                Some(block_id),
+                Some(id),
+                Some(auth_user.user_id),
+                None,
+            );
+            HttpResponse::Ok().json(chainage)
+        }
         Err(e) => {
             log::error!("Failed to update block: {:?}", e);
             HttpResponse::InternalServerError().finish()
